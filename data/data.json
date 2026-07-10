@@ -1,0 +1,31 @@
+{
+  "categories": [
+    {
+      "id": "0",
+      "name": "First Cat",
+      "projectIds": [
+        "0",
+        "1"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "0",
+      "name": "p1",
+      "code": "console.log(\"hello world!\")\r\nlet a = 5\r\nlet b = 5\r\nconsole.log(\"Result: \" + a + b)\r\nconsole.log(\"Hello\")",
+      "language": "63",
+      "input": "",
+      "result": "hello world!\nResult: 55\n"
+    },
+    {
+      "id": "1",
+      "name": "p2",
+      "code": "print(\"Your input:\" + input());",
+      "language": "71",
+      "input": "\"Finally works\"",
+      "result": ""
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

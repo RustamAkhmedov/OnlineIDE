@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/loader.min.js"></script>
+    <script type="module" src="../js/main.js"></script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css"></head>
+<body>
+
+<div id="categories">
+        <button id="mode-toggle">🌙</button>
+        <p>Categories</p>
+        <ul id="categories-list">
+
+        </ul>
+        <input type="button" value="+Category" id="categories-add">
+    </div>
+    <div id="code" >
+        <div id="code-navigation">
+            <input type="button" value="run" id="run">
+            <input type="button" value="save" id="save">
+            <select name="language" id="language" >
+                <option value="" disabled selected>language</option>
+            </select>
+            <input id="delete-project-btn" class="left-nav" type="button" value="Delete">
+            <input id="new-project-btn" class="left-nav" type="button" value="New Project">
+            <select id="projects" >
+                <option value="" disabled selected>project</option>
+            </select>
+        </div>
+        <div id="code-box">
+            <div id="editor" ></div>
+            <textarea id="code-user-input">Input</textarea>
+            <textarea id="code-console-output" readonly>Output</textarea>
+        </div>
+    </div>
+
+    <div id="click-flash" class="click-flash"></div>
+</body>
+</html>
