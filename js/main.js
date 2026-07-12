@@ -3,8 +3,6 @@
 import {ViewHandler} from "./view/ViewHandler.js";
 
 import {CategoryList} from "./model/CategoryList.js";
-
-import {CRUDService} from "./service/CRUDService.js";
 import {Judge0Service} from "./service/Judge0Service.js";
 
 // supported Languages Object
@@ -41,8 +39,6 @@ require(['vs/editor/editor.main'], async function () {
         monaco.editor.setModelLanguage(window.editor.getModel(), lang);
     };
 
-    // service
-    let crudService = new CRUDService("http://localhost:3000")
     // website
     let judgeService = new Judge0Service("https://ce.judge0.com")
 
@@ -50,7 +46,7 @@ require(['vs/editor/editor.main'], async function () {
     //let judgeService = new Judge0Service("http://localhost:2358")
 
     // creating categorylist
-    let categoryList = new CategoryList(crudService, judgeService)
+    let categoryList = new CategoryList(judgeService)
 
     // starting & Binding
     let start = new ViewHandler(categoryList, "code-user-input", "code-console-output", "language", "projects", "categories-list");
@@ -59,6 +55,5 @@ require(['vs/editor/editor.main'], async function () {
         start.renderCategories()
     })
 });
-
 
 

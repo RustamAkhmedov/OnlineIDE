@@ -1,12 +1,6 @@
-In order to start the program you have to start the data.json in data using "json-server -h 0.0.0.0 data.json"
-in the according directory
+The app is now fully static and no longer needs json-server or data/data.json.
 
-If you are hosting judge0 locally you have to start it in your vm and change the "judgeService" in the main.js
-just comment the other one out and use the local one
+Open index.html directly or host the repository on GitHub Pages.
 
-The program runs without hosting judge0 locally using "https://ce.judge0.com/submissions?wait=true"
-
-Guide on downloading and hosting judge0 locally in a vm:
-https://github.com/judge0/judge0/blob/master/CHANGELOG.md#deployment-procedure
-
-The code is kinda documented using comments in every file
+Code execution still uses Judge0 via "https://ce.judge0.com/submissions?wait=true".
+If you want to use a local Judge0 instance, change the service URL in js/main.js.

@@ -62,32 +62,33 @@ ViewHandler.prototype.bind = function (categoryAdd, newProject, deleteProject, r
 
     // bind new Project
     document.getElementById(newProject).onclick =  () => {
-        let name = prompt("Please input your project name")
-        // zu derzeitigen Kategorie neuerstelltes leeres projekt hinzufügen
-        let project = new Project(name)
-        this.model.saveProject(project, () => {
-            let cat = this.model.getCategoryById(this.currentCategoryId);
-            this.model.addProject(this.currentCategoryId, project)
-            this.model.saveCategory(cat, () => {
-                this.renderProjects();
-            });
-        })
+        const currentCategory = this.model.getCategoryById(this.currentCategoryId);
+
+        if (currentCategory !== null) {
+            let name = prompt("Please input your project name")
+            // zu derzeitigen Kategorie neuerstelltes leeres projekt hinzufügen
+            let project = new Project(name)
+            this.model.saveProject(project, () => {
+                this.model.addProject(this.currentCategoryId, project)
+                this.model.saveCategory(currentCategory, () => {
+                    this.renderProjects();
+                });
+            })
+        }
     }
 
     // bind delete Project
     document.getElementById(deleteProject).onclick = async () => {
         const category = this.model.getCategoryById(this.currentCategoryId);
 
-        // Löschen, dann callback, dann Cats updaten, dann rendern
-        this.model.deleteProjectById(this.currentProjectId, () => {
+        if (category !== null && this.currentProjectId !== -1) {
             category.deleteByProjectId(this.currentProjectId);
 
-            // category neu schreiben, damit die id aktuell sind
+            this.currentProjectId = -1;
             this.model.saveCategory(category, () => {
-                this.currentProjectId = -1;
                 this.renderProjects();
             })
-        })
+        }
     }
 
     // bind run
@@ -266,28 +267,22 @@ ViewHandler.prototype.renderCategories = function () {
             let id = String(btn.dataset.id)
             let category = this.model.getCategoryById(id)
 
-            // Alle Projekte der Kategorie löschen
-            for (let p of category.projects) {
-                this.model.deleteProjectById(p.getProjectId(), () => {
-                    this.model.deleteProjectByIdLocal(category.getCategoryId(), p.getProjectId())
+            if (category !== null) {
+                this.model.deleteCategoryById(category.getCategoryId(), () => {
+
+                    // in case of deleting selected category
+                    if(this.currentCategoryId === String(btn.dataset.id)) {
+                        // currentId auf -1, weil nix ausgewählt ist
+                        this.currentCategoryId = -1;
+                        this.currentProjectId = -1;
+                        // navbar verstecken
+                        document.getElementById("code-box").style.visibility = "hidden";
+                        document.getElementById("code").style.visibility = "hidden";
+                    }
+
+                    this.renderCategories();
                 })
             }
-
-            // deleting local and on server
-            this.model.deleteCategoryById(category.getCategoryId(), () => {
-                this.model.deleteByCategoryId(id)
-
-                // in case of deleting selected category
-                if(this.currentCategoryId === String(btn.dataset.id)) {
-                    // currentId auf -1, weil nix ausgewählt ist
-                    this.currentCategoryId = -1;
-                    // navbar verstecken
-                    document.getElementById("code-box").style.visibility = "hidden";
-                    document.getElementById("code").style.visibility = "hidden";
-                }
-
-                this.renderCategories();
-            })
         }
     }
 }

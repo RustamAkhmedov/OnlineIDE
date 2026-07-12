@@ -4,18 +4,68 @@ export{CategoryList}
 import {Project} from "./Project.js";
 import {Category} from "./Category.js";
 
-function  CategoryList(crudService, judgeService) {
-    this.crudService = crudService
+const DEFAULT_DATA = {
+    projects: [
+        {
+            id: "0",
+            name: "p1",
+            code: "console.log(\"hello world!\")\r\nlet a = 5\r\nlet b = 5\r\nconsole.log(\"Result: \" + a + b)\r\nconsole.log(\"Hello\")",
+            language: "63",
+            input: "",
+            result: "hello world!\nResult: 55\n"
+        },
+        {
+            id: "1",
+            name: "p2",
+            code: "print(\"Your input:\" + input());",
+            language: "71",
+            input: "\"Finally works\"",
+            result: ""
+        }
+    ],
+    categories: [
+        {
+            id: "0",
+            name: "First Cat",
+            projectIds: ["0", "1"]
+        }
+    ]
+};
+
+let nextProjectId = 0;
+let nextCategoryId = 0;
+
+function updateNextProjectId(id) {
+    const numericId = Number(id);
+    if (!Number.isNaN(numericId) && numericId >= nextProjectId) {
+        nextProjectId = numericId + 1;
+    }
+}
+
+function updateNextCategoryId(id) {
+    const numericId = Number(id);
+    if (!Number.isNaN(numericId) && numericId >= nextCategoryId) {
+        nextCategoryId = numericId + 1;
+    }
+}
+
+function  CategoryList(judgeService) {
     this.judgeService = judgeService
     this.list = []
 }
 
 CategoryList.prototype.addCat = function (c) {
+    if (c && c.getCategoryId() !== null) {
+        updateNextCategoryId(c.getCategoryId());
+    }
     this.list.push(c)
 }
 
 CategoryList.prototype.addProject = function (catId, project) {
-    this.getCategoryById(catId).add(project)
+    const category = this.getCategoryById(catId);
+    if (category !== null) {
+        category.add(project)
+    }
 }
 
 CategoryList.prototype.getCategoryListLength = function () {
@@ -31,10 +81,11 @@ CategoryList.prototype.getCategoryById = function (id) {
     return null;
 }
 
-CategoryList.prototype.deleteByCategoryId = function (index) {
+CategoryList.prototype.deleteByCategoryId = function (id) {
     for(let i = 0; i<this.list.length; i++) {
-        if(this.list[i].getCategoryId() === String(index)) {
+        if(this.list[i].getCategoryId() === String(id)) {
             this.list.splice(i, 1);
+            break;
         }
     }
 }
@@ -52,25 +103,31 @@ CategoryList.prototype.getProjectById = function (catId, projectId) {
 }
 
 CategoryList.prototype.deleteProjectByIdLocal = function (catId, projectId) {
-    this.getCategoryById(catId).deleteByProjectId(projectId)
-}
-
-CategoryList.prototype.saveProject = function (project, callback) {
-    if (project.id === null) {
-        this.crudService.createProject(project, (res) => {
-            project.setProjectId(res.id)   // id vom server nehmen
-            callback()
-        });
-    } else {
-        this.crudService.updateProject(project, () => {callback()} );
+    const category = this.getCategoryById(catId);
+    if (category !== null) {
+        category.deleteByProjectId(projectId)
     }
 }
 
-CategoryList.prototype.deleteProjectById = function (id, callback) {
-    this.crudService.deleteProject(id, () => {
-        callback()
-    });
+CategoryList.prototype.saveProject = function (project, callback) {
+    if (project.getProjectId() === null) {
+        project.setProjectId(String(nextProjectId++));
+    } else {
+        updateNextProjectId(project.getProjectId());
+    }
 
+    callback();
+}
+
+CategoryList.prototype.deleteProjectById = function (id, callback) {
+    for (let category of this.list) {
+        if (category.getProjectById(id) !== null) {
+            category.deleteByProjectId(id);
+            break;
+        }
+    }
+
+    callback()
 }
 
 CategoryList.prototype.runProject = function (project, callback) {
@@ -85,33 +142,39 @@ CategoryList.prototype.runProject = function (project, callback) {
 }
 
 CategoryList.prototype.saveCategory = function (category, callback) {
-    if (category.id === null) {
-        this.crudService.createCategory(category, (res) => {
-            category.setCategoryId(res.id) ;   // id vom server nehmen
-            callback()
-        });
+    if (category.getCategoryId() === null) {
+        category.setCategoryId(String(nextCategoryId++));
     } else {
-        this.crudService.updateCategory(category, () => {callback()});
+        updateNextCategoryId(category.getCategoryId());
     }
+
+    callback();
 }
 
 CategoryList.prototype.deleteCategoryById = function (id, callback) {
-    return this.crudService.deleteCategory(id, () => {
-        callback()
-    });
+    this.deleteByCategoryId(id);
+
+    callback()
 }
 
-// Async, damit main wartet bis alles initialisiert ist.
+// Lokale Startdaten statt json-server
 CategoryList.prototype.init = function (callback) {
-    this.crudService.getProjects((projects) => {
-        let projectMap = new Map(
-            projects.map(p => [String(p.id), Project.fromJSON( p)])
-        )
-        this.crudService.getCategories((categories) => {
-            categories.forEach(cat => {
-                this.addCat(Category.fromJSON(cat, projectMap));
-            })
-            callback()
-        })
-    })
+    this.list = [];
+    nextProjectId = 0;
+    nextCategoryId = 0;
+
+    const projectMap = new Map();
+
+    DEFAULT_DATA.projects.forEach(data => {
+        const project = Project.fromJSON(data);
+        projectMap.set(project.getProjectId(), project);
+        updateNextProjectId(project.getProjectId());
+    });
+
+    DEFAULT_DATA.categories.forEach(data => {
+        const category = Category.fromJSON(data, projectMap);
+        this.addCat(category);
+    });
+
+    callback();
 }
